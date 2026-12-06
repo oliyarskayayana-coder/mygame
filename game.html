@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ловець пелюсток сакури — Міні-гра</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: linear-gradient(135deg, #ffe4ec 0%, #fbcfe8 100%);
+      color: #4a152b;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .game-box {
+      width: 100%;
+      max-width: 680px;
+      background: #ffffff;
+      border: 2px solid #f472b6;
+      border-radius: 18px;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(157, 23, 77, 0.12);
+    }
+    h1 {
+      color: #9d174d;
+      margin-bottom: 8px;
+    }
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      background: #fff1f2;
+      border: 1px solid #fbcfe8;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 16px 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #831843;
+    }
+    #board {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      background: linear-gradient(180deg, #fff5f7 0%, #fce7f3 100%);
+      border: 2px dashed #ec4899;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    #blossom {
+      position: absolute;
+      font-size: 2.8rem;
+      cursor: pointer;
+      user-select: none;
+      display: none;
+      transition: transform 0.12s ease;
+    }
+    #blossom:hover {
+      transform: scale(1.18);
+    }
+    #prompt {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #9d174d;
+      width: 85%;
+    }
+    button {
+      background: #db2777;
+      color: #ffffff;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button:hover {
+      background: #be185d;
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+    button:disabled {
+      background: #f9a8d4;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-box">
+    <h1>🌸 Ловець пелюсток сакури</h1>
+    <p>Встигніть зловити якомога більше квіток сакури за 20 секунд!</p>
+
+    <div class="stats">
+      <span>Зібрано: <span id="score">0</span></span>
+      <span>Час: <span id="timer">20</span> с</span>
+      <span>Рекорд: <span id="best">0</span></span>
+    </div>
+
+    <div id="board">
+      <div id="prompt">Натисніть «Почати гру», щоб зловити квіти!</div>
+      <div id="blossom">🌸</div>
+    </div>
+
+    <button id="startBtn">Почати гру</button>
+  </div>
+
+  <script>
+    const board = document.getElementById('board');
+    const blossom = document.getElementById('blossom');
+    const scoreEl = document.getElementById('score');
+    const timerEl = document.getElementById('timer');
+    const bestEl = document.getElementById('best');
+    const promptEl = document.getElementById('prompt');
+    const startBtn = document.getElementById('startBtn');
+
+    let score = 0;
+    let timeLeft = 20;
+    let best = 0;
+    let clockTimer = null;
+    let moveTimer = null;
+    let active = false;
+
+    const icons = ['🌸', '🌺', '💮', '🏮'];
+
+    function moveBlossom() {
+      const maxX = board.clientWidth - 60;
+      const maxY = board.clientHeight - 60;
+      const x = Math.floor(Math.random() * maxX);
+      const y = Math.floor(Math.random() * maxY);
+      blossom.textContent = icons[Math.floor(Math.random() * icons.length)];
+      blossom.style.left = `${x}px`;
+      blossom.style.top = `${y}px`;
+    }
+
+    function finishGame() {
+      active = false;
+      clearInterval(clockTimer);
+      clearInterval(moveTimer);
+      blossom.style.display = 'none';
+      if (score > best) {
+        best = score;
+        bestEl.textContent = best;
+      }
+      promptEl.textContent = `Час вийшов! Зібрано квіток: ${score}`;
+      promptEl.style.display = 'block';
+      startBtn.disabled = false;
+      startBtn.textContent = 'Зіграти ще раз';
+    }
+
+    function startGame() {
+      score = 0;
+      timeLeft = 20;
+      active = true;
+      scoreEl.textContent = score;
+      timerEl.textContent = timeLeft;
+      promptEl.style.display = 'none';
+      blossom.style.display = 'block';
+      startBtn.disabled = true;
+
+      moveBlossom();
+      moveTimer = setInterval(moveBlossom, 950);
+      clockTimer = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          finishGame();
+        }
+      }, 1000);
+    }
+
+    blossom.addEventListener('click', () => {
+      if (!active) return;
+      score++;
+      scoreEl.textContent = score;
+      moveBlossom();
+    });
+
+    startBtn.addEventListener('click', startGame);
+  </script>
+</body>
+</html>
